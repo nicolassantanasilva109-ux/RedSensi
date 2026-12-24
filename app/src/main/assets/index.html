@@ -1,0 +1,56 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0}body{background:radial-gradient(circle at 50% -5%,#5a0010,#07030400 55%) fixed,#070304;color:#fff;font:14px sans-serif;padding:18px 14px 90px}
+h1{font:italic 900 28px sans-serif;text-shadow:0 0 14px #ff1530}h1 b{color:#ff1530}small,p{color:#a99fa1}p{margin:8px 0}
+.c{background:linear-gradient(145deg,#1d0c10,#0d0607);border:1px solid #5c1620;border-radius:18px;padding:14px;margin-top:10px;box-shadow:0 0 16px #ff153022;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .c{margin:0}.big{display:block;font-size:24px;font-weight:800;color:#ff3b50}
+.bar{height:6px;background:#33151a;border-radius:9px;margin-top:8px}.bar i{display:block;height:100%;background:#ff1530;border-radius:9px;box-shadow:0 0 8px #ff1530}
+button{width:100%;padding:13px;margin-top:10px;border-radius:14px;border:1px solid #7a1d29;background:#16090c;color:#fff;font:700 14px sans-serif}button:active{transform:scale(.97)}
+.r{background:linear-gradient(90deg,#ff1530,#a50018);border:0;box-shadow:0 0 18px #ff153077}
+.orb{width:170px;height:170px;border-radius:50%;display:block;margin:18px auto;font-size:17px;border:7px double #ff1530;background:radial-gradient(#4a0710,#0b0304);box-shadow:0 0 30px #ff1530,inset 0 0 30px #ff153088;animation:pu 2s infinite}
+@keyframes pu{50%{box-shadow:0 0 55px #ff1530,inset 0 0 45px #ff1530}}
+input{width:100%;accent-color:#ff1530;height:30px}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0c0506;border-top:2px solid #ff1530}nav button{margin:0;border:0;border-radius:0;font-size:11px;background:none;color:#a99fa1}nav .on{color:#ff1530}
+</style><body><div id="app"></div><nav id="nav"></nav>
+<script>
+const $=i=>document.getElementById(i),A=window.Android;
+const get=(k,d)=>JSON.parse(localStorage.getItem(k))??d,set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=()=>JSON.parse(A.info()),gb=b=>(b/1073741824).toFixed(1)+' GB';
+const Q=[['O que mais atrapalha você?','Mira não gruda|Dificuldade para dar capa|Sensi muito rápida|Sensi muito lenta|Celular trava|Muito lag|Quedas de FPS|Controlar o recuo'],['Como você costuma jogar?','Avançando|De longe|Sniper|Equilibrado|Competitivo'],['Quantos dedos você usa?','2|3|4|5|6'],['Como sente sua mira?','Muito pesada|Muito leve|Muito rápida|Muito lenta|Boa, quero melhorar'],['O que melhorar primeiro?','Precisão|Capa|Movimentação|Velocidade da mira|Estabilidade|Desempenho geral'],['Como o celular se comporta?','Esquenta muito|Trava bastante|Bateria acaba rápido|FPS oscila|Funciona normalmente'],['Qual sensibilidade prefere?','Alta|Média|Baixa|Recomendar']];
+const N=['Geral','Ponto vermelho','Mira 2x','Mira 4x','Mira AWM','Olhadinha'];
+const P={Equilibrada:[175,175,160,145,90,150],Capa:[185,190,170,150,90,150],'Curta distância':[190,185,165,140,80,170],'Longa distância':[160,165,155,140,100,130],Sniper:[160,160,150,135,110,130],'Avançado':[195,195,180,160,100,180]};
+let ans=[],sens=get('sens',null),prof=get('prof','Equilibrada'),page=0;
+function quiz(i){$('nav').hidden=true;if(i==Q.length)return analyze();
+$('app').innerHTML=`<h1>RED <b>SENSI</b></h1><div class="bar"><i style="width:${(i+1)/Q.length*100}%"></i></div><div class="c"><h2>${Q[i][0]}</h2>${Q[i][1].split('|').map(o=>`<button>${o}</button>`).join('')}</div>`;
+document.querySelectorAll('#app button').forEach(b=>b.onclick=()=>{ans[i]=b.textContent;quiz(i+1)})}
+function gen(){const a=get('ans',[]),d=D();prof={Avançando:'Curta distância','De longe':'Longa distância',Sniper:'Sniper',Competitivo:'Avançado'}[a[1]]||'Equilibrada';if(a[4]=='Capa')prof='Capa';
+let x={Alta:10,Baixa:-15}[a[6]]||0;if(a[0]=='Sensi muito rápida'||a[3]=='Muito rápida')x-=10;if(a[0]=='Sensi muito lenta'||a[3]=='Muito lenta')x+=10;if(d.ramT>6e9)x-=5;use(prof,x)}
+function use(n,x=0){prof=n;sens=P[n].map(v=>Math.max(0,Math.min(200,v+x)));set('prof',prof);set('sens',sens)}
+function analyze(){set('ans',ans);$('app').innerHTML='<div class="orb"></div><h2 style="text-align:center">ANALISANDO SEU PERFIL...</h2>';setTimeout(()=>{gen();go(0)},1800)}
+const card=(n,v,p)=>`<div class="c"><small>${n}</small><span class="big">${v}</span>${p>=0?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div>`;
+const row=(n,v)=>`<div class="row"><small>${n}</small><span>${esc(v)}</span></div>`;
+function go(p){page=p;const d=D(),ram=Math.round(100-d.ramF/d.ramT*100),disk=Math.round(100-d.diskF/d.diskT*100);$('nav').hidden=false;
+[...$('nav').children].forEach((b,i)=>b.className=i==p?'on':'');
+let h=`<h1>RED <b>SENSI</b></h1><small>${esc(d.brand+' '+d.model)}</small>`;
+if(p==0)h+=`<button class="orb" id="opt">⚡<br>OTIMIZAR<br>MEU CELULAR</button><div class="g">${card('Memória RAM',ram+'%',ram)}${card('Armazenamento',disk+'%',disk)}${card('Temperatura',d.temp<0?'N/D':d.temp+'°C',-1)}${card('Bateria',d.bat<0?'N/D':d.bat+'%',d.bat)}</div><div id="rep"></div>`;
+if(p==1)h+=`<div class="c">${Object.keys(P).map(n=>`<button data-p="${n}" class="${n==prof?'r':''}">${n}</button>`).join('')}</div><div class="c">${N.map((n,i)=>`<div class="row">${n}<b id="v${i}">${sens[i]}</b></div><input type="range" max="200" value="${sens[i]}" data-i="${i}">`).join('')}<button class="r" id="gen">GERAR MINHA SENSIBILIDADE</button><button id="cp">Copiar</button><p id="msg">Sugestão inicial, sem garantia de capa. Teste no treinamento.</p></div>`;
+if(p==2){const g=get('games',[]);h+=`<button class="r" id="add">+ ADICIONAR JOGOS</button>${g.map((a,i)=>`<div class="c"><div class="row"><img width="40" src="data:image/png;base64,${a.i}"><b>${esc(a.n)}</b></div><button class="r" data-o="${esc(a.id)}">Abrir jogo</button><button data-x="${i}">Remover</button></div>`).join('')}<div id="list"></div>`}
+if(p==3)h+=`<div class="c"><h3>DPI</h3>${row('Densidade atual',d.dpi+' dpi')}${row('Resolução',d.res)}<p>DPI (menor largura) muda o tamanho da interface. Este app não altera nada: ajuste nas Opções do desenvolvedor, em passos pequenos, e anote o valor original.</p><button data-s="android.settings.APPLICATION_DEVELOPMENT_SETTINGS">Abrir opções do desenvolvedor</button></div><div class="c"><button data-s="android.settings.INTERNAL_STORAGE_SETTINGS">Liberar armazenamento</button><button data-s="android.settings.APPLICATION_SETTINGS">Gerenciar aplicativos</button><button data-s="android.intent.action.POWER_USAGE_SUMMARY">Bateria</button></div>`;
+if(p==4)h+=`<div class="c"><h3>MEU DISPOSITIVO</h3>${[['Marca',d.brand],['Modelo',d.model],['Nome',d.name],['Android',d.android],['Processador',d.cpu],['Arquitetura',d.arch],['Núcleos',d.cores],['RAM total',gb(d.ramT)],['RAM livre',gb(d.ramF)],['Armazenamento',gb(d.diskT)],['Espaço livre',gb(d.diskF)],['Resolução',d.res],['Densidade',d.dpi+' dpi'],['Tela',d.hz+' Hz'],['Carregando',d.charging?'Sim':'Não'],['Rede',d.net]].map(a=>row(...a)).join('')}</div><button id="redo">Refazer questionário</button><button id="wipe">Apagar dados do app</button>`;
+$('app').innerHTML=h;scrollTo(0,0)}
+$('app').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset;
+if(b.id=='opt'){const d=D(),dot=(bad,t)=>`<p>${bad?'🔴':'🟢'} ${t}</p>`;$('rep').innerHTML=`<div class="c"><h3>ANÁLISE CONCLUÍDA</h3>${dot(d.ramF/d.ramT<.2,'RAM livre: '+gb(d.ramF)+(d.ramF/d.ramT<.2?'. Feche apps antes de jogar.':''))}${dot(d.diskF/d.diskT<.1,'Espaço livre: '+gb(d.diskF))}${dot(d.temp>=40,d.temp>=40?'Quente: faça uma pausa.':'Temperatura sem alerta')}${dot(d.bat>=0&&d.bat<20,'Bateria: '+d.bat+'%')}<p>Nada foi apagado ou acelerado. Estas são medições e recomendações.</p></div>`;$('rep').scrollIntoView({behavior:'smooth'})}
+if(k.p){use(k.p);go(1)}if(b.id=='gen'){gen();go(1)}
+if(b.id=='cp'){A.copy(N.map((n,i)=>n+': '+sens[i]).join('\n'));$('msg').textContent='Copiado!'}
+if(b.id=='add'){const all=JSON.parse(A.apps());$('list').innerHTML=all.map((a,i)=>`<button data-a="${i}">${esc(a.n)}</button>`).join('');$('list').apps=all}
+if(k.a){const g=get('games',[]),a=$('list').apps[k.a];if(!g.some(x=>x.id==a.id))g.push(a);set('games',g);go(2)}
+if(k.x){const g=get('games',[]);g.splice(k.x,1);set('games',g);go(2)}
+if(k.o)A.open(k.o);if(k.s)A.settings(k.s);
+if(b.id=='redo'){ans=[];quiz(0)}
+if(b.id=='wipe'){if(b.dataset.ok){localStorage.clear();ans=[];quiz(0)}else{b.dataset.ok=1;b.textContent='Toque de novo para apagar'}}};
+$('app').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;sens[i]=+e.target.value;$('v'+i).textContent=sens[i];set('sens',sens)};
+['Início','Sensi','Jogos','Ferramentas','Perfil'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);$('nav').append(b)});
+sens?go(0):quiz(0);
+</script>
